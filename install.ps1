@@ -10,7 +10,7 @@ if (!(Test-Path $exe)) {
         throw "Incomplete installation exists. Review $folder first."
     }
 
-    $temp = Join-Path $env:TEMP ("ENG-" + [guid]::NewGuid())
+    $temp = Join-Path $env:LOCALAPPDATA ("ENG-" + [guid]::NewGuid())
     New-Item -ItemType Directory -Path $temp | Out-Null
 
     $zip = "$temp\ENG-is-easy-Windows-x64.zip"
