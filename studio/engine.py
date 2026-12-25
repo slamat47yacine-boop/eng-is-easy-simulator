@@ -27,13 +27,14 @@ def build_engine():
     src=Path(__file__).with_name("engine.cpp")
     hash_=hashlib.sha256(src.read_bytes()).hexdigest()[:16]
     build=ROOT/".studio-build";build.mkdir(exist_ok=True)
-    dest=build/f"eais-engine-{hash_}"
+    dest=build/f"eais-engine-{hash_}{'.exe' if os.name=='nt' else ''}"
     if dest.is_file() and os.access(dest,os.X_OK): return dest
     compiler=shutil.which("g++") or shutil.which("c++")
     if not compiler: raise RuntimeError("Install a C++20 compiler, e.g. sudo apt install g++")
     tmp=build/f"engine-{hash_}-{os.getpid()}.tmp"
     command=[compiler,"-std=c++20","-O2","-Wall","-Wextra",str(src),"-o",str(tmp)]
-    completed=subprocess.run(command,capture_output=True,text=True,timeout=180)
+    if os.name=="nt": command.insert(1,"-static")
+    completed=subprocess.run(command,capture_output=True,text=True,timeout=180,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     if completed.returncode:
         tmp.unlink(missing_ok=True);raise RuntimeError("C++ compilation failed:\n"+completed.stderr)
     tmp.replace(dest)
@@ -45,7 +46,7 @@ def simulate(model,cancel=None,timeout=180):
     with tempfile.TemporaryDirectory(prefix="eais-sim-") as temp:
         root=Path(temp); graph=root/"model.txt"; output=root/"result.csv"
         graph.write_text(data,encoding="utf-8")
-        p=subprocess.Popen([str(exe),str(graph),str(output)],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True)
+        p=subprocess.Popen([str(exe),str(graph),str(output)],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         start=time.monotonic()
         try:
             while True:
