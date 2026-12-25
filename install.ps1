@@ -1,8 +1,9 @@
 $ErrorActionPreference = "Stop"
+$appdata = [Environment]::GetFolderPath("LocalApplicationData")
 
 $base = "https://github.com/slamat47yacine-boop/eng-is-easy-simulator/releases/download/v2.1.1-win-alpha"
 
-$folder = "$env:LOCALAPPDATA\Programs\ENG-is-easy\v2.1.1-win-alpha"
+$folder = "$appdata\Programs\ENG-is-easy\v2.1.1-win-alpha"
 $exe = "$folder\ENG-is-easy.exe"
 
 if (!(Test-Path $exe)) {
@@ -10,7 +11,7 @@ if (!(Test-Path $exe)) {
         throw "Incomplete installation exists. Review $folder first."
     }
 
-    $temp = Join-Path $env:LOCALAPPDATA ("ENG-" + [guid]::NewGuid())
+    $temp = Join-Path $appdata ("ENG-" + [guid]::NewGuid())
     New-Item -ItemType Directory -Path $temp | Out-Null
 
     $zip = "$temp\ENG-is-easy-Windows-x64.zip"
@@ -36,7 +37,7 @@ if (!(Test-Path $exe)) {
         Move-Item "$temp\app" $folder
     }
     finally {
-        Remove-Item $temp -Recurse -Force
+        try { [IO.Directory]::Delete($temp, $true) } catch { Write-Warning "Temp folder not removed: $temp" }
     }
 }
 
