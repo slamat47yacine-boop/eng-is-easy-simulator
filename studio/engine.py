@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from dataclasses import dataclass
@@ -24,6 +25,7 @@ class Result:
             writer.writerows(zip(self.time,*self.signals.values()))
 
 def build_engine():
+    if getattr(sys,"frozen",False): return ROOT/("eais-engine.exe" if os.name=="nt" else "eais-engine")
     src=Path(__file__).with_name("engine.cpp")
     hash_=hashlib.sha256(src.read_bytes()).hexdigest()[:16]
     build=ROOT/".studio-build";build.mkdir(exist_ok=True)

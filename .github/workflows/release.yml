@@ -1,0 +1,39 @@
+name: Windows release
+on:
+  push:
+    tags: ["v*-win-alpha"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-studio.txt -r requirements-studio-ml.txt pyinstaller
+      - run: g++ -std=c++20 -O2 -static studio/engine.cpp -o eais-engine.exe
+      - run: >
+          pyinstaller --noconfirm --windowed --name ENG-is-easy
+          --icon studio/assets/logo.ico
+          --add-data "studio/assets;studio/assets"
+          --add-data "examples;examples"
+          --add-binary "eais-engine.exe;."
+          --collect-submodules sklearn
+          launcher.py
+      - name: Test the packaged app
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\ENG-is-easy\ENG-is-easy.exe -ArgumentList "--selftest" -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Self-test timed out" }
+          if ($p.ExitCode -ne 0) { throw "Self-test failed" }
+      - name: Zip and checksum
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist\ENG-is-easy\* -DestinationPath ENG-is-easy-Windows-x64.zip
+          (Get-FileHash ENG-is-easy-Windows-x64.zip -Algorithm SHA256).Hash | Set-Content ENG-is-easy-Windows-x64.zip.sha256
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create ${{ github.ref_name }} ENG-is-easy-Windows-x64.zip ENG-is-easy-Windows-x64.zip.sha256 --prerelease --title ${{ github.ref_name }} --notes "Windows alpha build (unsigned)."

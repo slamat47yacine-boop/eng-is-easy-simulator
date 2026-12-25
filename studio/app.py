@@ -633,7 +633,7 @@ class App:
         self.tool_button.configure(state="disabled")
         def worker():
             try:
-                p=subprocess.run([sys.executable,"-m","studio.legacy","math",payload],cwd=ROOT,capture_output=True,text=True,timeout=30)
+                p=subprocess.run([sys.executable,*(["--legacy"] if getattr(sys,"frozen",False) else ["-m","studio.legacy"]),"math",payload],cwd=ROOT,capture_output=True,text=True,timeout=30)
                 self.queue.put(("legacy",p.stdout+p.stderr))
             except Exception as e:self.queue.put(("legacy",str(e)))
         threading.Thread(target=worker,daemon=True).start()
