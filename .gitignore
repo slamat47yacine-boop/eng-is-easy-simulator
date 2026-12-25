@@ -1,0 +1,25 @@
+# Secrets and local artifacts
+.env
+.env.*
+*.key
+*.pem
+*.token
+*.db
+*.sqlite
+*.sqlite3
+.venv/
+.studio-venv/
+.studio-build/
+__pycache__/
+*.py[cod]
+*.log
+*.bak
+*.pkl
+*.joblib
+*.csv
+dist/
+build/
+outputs/
+backups/
+datasets/
+.DS_Store

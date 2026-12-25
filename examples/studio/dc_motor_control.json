@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "name": "dc_motor_control",
+  "blocks": [
+    {
+      "id": "reference",
+      "type": "step",
+      "name": "Step",
+      "x": 30,
+      "y": 50,
+      "params": {
+        "low": 0,
+        "high": 50,
+        "at": 0
+      },
+      "initial": {}
+    },
+    {
+      "id": "error",
+      "type": "subtract",
+      "name": "Subtract",
+      "x": 220,
+      "y": 50,
+      "params": {},
+      "initial": {}
+    },
+    {
+      "id": "control",
+      "type": "pi",
+      "name": "PI controller",
+      "x": 410,
+      "y": 50,
+      "params": {
+        "kp": 0.6,
+        "ki": 2
+      },
+      "initial": {
+        "integral": 0
+      }
+    },
+    {
+      "id": "limit",
+      "type": "saturation",
+      "name": "Saturation",
+      "x": 600,
+      "y": 50,
+      "params": {
+        "lower": -24,
+        "upper": 24
+      },
+      "initial": {}
+    },
+    {
+      "id": "load",
+      "type": "step",
+      "name": "Step",
+      "x": 600,
+      "y": 220,
+      "params": {
+        "low": 0,
+        "high": 0.1,
+        "at": 2
+      },
+      "initial": {}
+    },
+    {
+      "id": "motor",
+      "type": "dc_motor",
+      "name": "DC motor",
+      "x": 820,
+      "y": 50,
+      "params": {
+        "R": 2,
+        "L": 0.05,
+        "Ke": 0.1,
+        "Kt": 0.1,
+        "J": 0.01,
+        "B": 0.001
+      },
+      "initial": {
+        "i": 0,
+        "omega": 0
+      }
+    },
+    {
+      "id": "speed",
+      "type": "scope",
+      "name": "Scope",
+      "x": 1040,
+      "y": 50,
+      "params": {},
+      "initial": {}
+    },
+    {
+      "id": "current",
+      "type": "scope",
+      "name": "Scope",
+      "x": 1040,
+      "y": 190,
+      "params": {},
+      "initial": {}
+    }
+  ],
+  "links": [
+    {
+      "source": "reference",
+      "out": "y",
+      "target": "error",
+      "in": "a"
+    },
+    {
+      "source": "motor",
+      "out": "speed",
+      "target": "error",
+      "in": "b"
+    },
+    {
+      "source": "error",
+      "out": "y",
+      "target": "control",
+      "in": "error"
+    },
+    {
+      "source": "control",
+      "out": "y",
+      "target": "limit",
+      "in": "u"
+    },
+    {
+      "source": "limit",
+      "out": "y",
+      "target": "motor",
+      "in": "voltage"
+    },
+    {
+      "source": "load",
+      "out": "y",
+      "target": "motor",
+      "in": "load_torque"
+    },
+    {
+      "source": "motor",
+      "out": "speed",
+      "target": "speed",
+      "in": "u"
+    },
+    {
+      "source": "motor",
+      "out": "current",
+      "target": "current",
+      "in": "u"
+    }
+  ],
+  "custom": {},
+  "config": {
+    "start": 0.0,
+    "stop": 5,
+    "step": 0.002,
+    "sample": 0.01,
+    "solver": "rk45",
+    "min_step": 1e-08,
+    "max_step": 0.02,
+    "rtol": 1e-06,
+    "atol": 1e-09,
+    "error_margin_pct": 2.0,
+    "max_steps": 1000000
+  }
+}

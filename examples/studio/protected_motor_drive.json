@@ -1,0 +1,394 @@
+{
+  "schema": 1,
+  "name": "Protected motor drive \u2014 educational fault and trip",
+  "blocks": [
+    {
+      "id": "source",
+      "type": "three_phase_source",
+      "name": "Three-phase voltage source",
+      "x": 25.0,
+      "y": 40.0,
+      "params": {
+        "peak": 45,
+        "frequency": 50,
+        "phase": 0
+      },
+      "initial": {}
+    },
+    {
+      "id": "isolation",
+      "type": "transformer_isolated_3ph",
+      "name": "3-phase isolation transformer (ideal)",
+      "x": 250.0,
+      "y": 40.0,
+      "params": {
+        "ratio": 1,
+        "rated_primary_peak": 400,
+        "rated_secondary_peak": 400
+      },
+      "initial": {}
+    },
+    {
+      "id": "fault",
+      "type": "phase_fault",
+      "name": "Scheduled phase sag / loss",
+      "x": 475.0,
+      "y": 40.0,
+      "params": {
+        "at": 0.4,
+        "duration": 0.2,
+        "factor_a": 0,
+        "factor_b": 1,
+        "factor_c": 1
+      },
+      "initial": {}
+    },
+    {
+      "id": "contactor",
+      "type": "contactor_3ph",
+      "name": "3-phase enable contactor (signal model)",
+      "x": 700.0,
+      "y": 40.0,
+      "params": {},
+      "initial": {}
+    },
+    {
+      "id": "clarke",
+      "type": "clarke",
+      "name": "Clarke transform",
+      "x": 925.0,
+      "y": 40.0,
+      "params": {},
+      "initial": {}
+    },
+    {
+      "id": "motor",
+      "type": "induction_motor",
+      "name": "Induction motor \u03b1\u03b2 (flux)",
+      "x": 1150.0,
+      "y": 40.0,
+      "params": {
+        "Rs": 0.8,
+        "Rr": 0.6,
+        "Ls": 0.08,
+        "Lr": 0.08,
+        "Lm": 0.075,
+        "p": 2,
+        "J": 0.03,
+        "B": 0.001
+      },
+      "initial": {
+        "psa": 0,
+        "psb": 0,
+        "pra": 0,
+        "prb": 0,
+        "w": 0
+      }
+    },
+    {
+      "id": "command",
+      "type": "constant",
+      "name": "Constant",
+      "x": 475.0,
+      "y": 310.0,
+      "params": {
+        "value": 1
+      },
+      "initial": {}
+    },
+    {
+      "id": "zero",
+      "type": "constant",
+      "name": "Constant",
+      "x": 700.0,
+      "y": 310.0,
+      "params": {
+        "value": 0
+      },
+      "initial": {}
+    },
+    {
+      "id": "currents",
+      "type": "inverse_clarke",
+      "name": "Inverse Clarke",
+      "x": 1150.0,
+      "y": 315.0,
+      "params": {},
+      "initial": {}
+    },
+    {
+      "id": "overload",
+      "type": "motor_overload",
+      "name": "3-phase motor I\u00b2 thermal proxy",
+      "x": 925.0,
+      "y": 315.0,
+      "params": {
+        "rated_current": 50,
+        "thermal_tau": 0.15,
+        "trip_index": 1.1,
+        "reset_index": 0.5,
+        "Ts": 0.002
+      },
+      "initial": {
+        "theta": 0,
+        "q": 0
+      }
+    },
+    {
+      "id": "rpm_scope",
+      "type": "scope",
+      "name": "Scope",
+      "x": 1380.0,
+      "y": 40.0,
+      "params": {},
+      "initial": {}
+    },
+    {
+      "id": "phase_relay",
+      "type": "phase_loss_trip",
+      "name": "Phase loss / voltage imbalance trip",
+      "x": 475,
+      "y": 490,
+      "params": {
+        "tau": 0.04,
+        "warmup": 0.15,
+        "min_ratio": 0.6,
+        "min_rms": 10,
+        "Ts": 0.002
+      },
+      "initial": {
+        "a2": 0,
+        "b2": 0,
+        "c2": 0,
+        "q": 0
+      }
+    },
+    {
+      "id": "permits",
+      "type": "and",
+      "name": "AND",
+      "x": 730,
+      "y": 490,
+      "params": {},
+      "initial": {}
+    },
+    {
+      "id": "trip_scope",
+      "type": "scope",
+      "name": "Scope",
+      "x": 1380,
+      "y": 190,
+      "params": {},
+      "initial": {}
+    }
+  ],
+  "links": [
+    {
+      "source": "source",
+      "out": "va",
+      "target": "isolation",
+      "in": "va"
+    },
+    {
+      "source": "source",
+      "out": "vb",
+      "target": "isolation",
+      "in": "vb"
+    },
+    {
+      "source": "source",
+      "out": "vc",
+      "target": "isolation",
+      "in": "vc"
+    },
+    {
+      "source": "isolation",
+      "out": "sa",
+      "target": "fault",
+      "in": "va"
+    },
+    {
+      "source": "isolation",
+      "out": "sb",
+      "target": "fault",
+      "in": "vb"
+    },
+    {
+      "source": "isolation",
+      "out": "sc",
+      "target": "fault",
+      "in": "vc"
+    },
+    {
+      "source": "fault",
+      "out": "sa",
+      "target": "contactor",
+      "in": "va"
+    },
+    {
+      "source": "fault",
+      "out": "sb",
+      "target": "contactor",
+      "in": "vb"
+    },
+    {
+      "source": "fault",
+      "out": "sc",
+      "target": "contactor",
+      "in": "vc"
+    },
+    {
+      "source": "command",
+      "out": "y",
+      "target": "contactor",
+      "in": "command"
+    },
+    {
+      "source": "contactor",
+      "out": "sa",
+      "target": "clarke",
+      "in": "a"
+    },
+    {
+      "source": "contactor",
+      "out": "sb",
+      "target": "clarke",
+      "in": "b"
+    },
+    {
+      "source": "contactor",
+      "out": "sc",
+      "target": "clarke",
+      "in": "c"
+    },
+    {
+      "source": "clarke",
+      "out": "alpha",
+      "target": "motor",
+      "in": "va"
+    },
+    {
+      "source": "clarke",
+      "out": "beta",
+      "target": "motor",
+      "in": "vb"
+    },
+    {
+      "source": "zero",
+      "out": "y",
+      "target": "motor",
+      "in": "load_torque"
+    },
+    {
+      "source": "motor",
+      "out": "ia",
+      "target": "currents",
+      "in": "alpha"
+    },
+    {
+      "source": "motor",
+      "out": "ib",
+      "target": "currents",
+      "in": "beta"
+    },
+    {
+      "source": "zero",
+      "out": "y",
+      "target": "currents",
+      "in": "zero"
+    },
+    {
+      "source": "currents",
+      "out": "a",
+      "target": "overload",
+      "in": "ia"
+    },
+    {
+      "source": "currents",
+      "out": "b",
+      "target": "overload",
+      "in": "ib"
+    },
+    {
+      "source": "currents",
+      "out": "c",
+      "target": "overload",
+      "in": "ic"
+    },
+    {
+      "source": "zero",
+      "out": "y",
+      "target": "overload",
+      "in": "reset"
+    },
+    {
+      "source": "motor",
+      "out": "rpm",
+      "target": "rpm_scope",
+      "in": "u"
+    },
+    {
+      "source": "fault",
+      "out": "sa",
+      "target": "phase_relay",
+      "in": "va"
+    },
+    {
+      "source": "fault",
+      "out": "sb",
+      "target": "phase_relay",
+      "in": "vb"
+    },
+    {
+      "source": "fault",
+      "out": "sc",
+      "target": "phase_relay",
+      "in": "vc"
+    },
+    {
+      "source": "zero",
+      "out": "y",
+      "target": "phase_relay",
+      "in": "reset"
+    },
+    {
+      "source": "overload",
+      "out": "permit",
+      "target": "permits",
+      "in": "a"
+    },
+    {
+      "source": "phase_relay",
+      "out": "permit",
+      "target": "permits",
+      "in": "b"
+    },
+    {
+      "source": "permits",
+      "out": "y",
+      "target": "contactor",
+      "in": "permit"
+    },
+    {
+      "source": "phase_relay",
+      "out": "trip",
+      "target": "trip_scope",
+      "in": "u"
+    }
+  ],
+  "custom": {},
+  "config": {
+    "start": 0.0,
+    "stop": 1,
+    "step": 0.0005,
+    "sample": 0.002,
+    "solver": "rk4",
+    "min_step": 1e-08,
+    "max_step": 0.002,
+    "rtol": 1e-06,
+    "atol": 1e-09,
+    "error_margin_pct": 2.0,
+    "error_margin_abs": 0.0,
+    "max_steps": 1000000
+  }
+}

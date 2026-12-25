@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "name": "Neural network weights demo \u2014 not a trained model",
+  "blocks": [
+    {
+      "id": "x1",
+      "type": "sine",
+      "name": "Sine",
+      "x": 30,
+      "y": 30,
+      "params": {
+        "offset": 0,
+        "amplitude": 1,
+        "frequency": 1,
+        "phase": 0
+      },
+      "initial": {}
+    },
+    {
+      "id": "x2",
+      "type": "constant",
+      "name": "Constant",
+      "x": 30,
+      "y": 180,
+      "params": {
+        "value": 0.25
+      },
+      "initial": {}
+    },
+    {
+      "id": "nn",
+      "type": "neural_network",
+      "name": "Neural network \u2022 editable 2\u21923\u21921",
+      "x": 270,
+      "y": 30,
+      "params": {
+        "w11": 1,
+        "w12": 0,
+        "b1": 0,
+        "w21": 0,
+        "w22": 1,
+        "b2": 0,
+        "w31": 0.5,
+        "w32": 0.5,
+        "b3": 0,
+        "v1": 1,
+        "v2": 1,
+        "v3": 0,
+        "bias": 0
+      },
+      "initial": {}
+    },
+    {
+      "id": "output",
+      "type": "scope",
+      "name": "Scope",
+      "x": 530,
+      "y": 30,
+      "params": {},
+      "initial": {}
+    }
+  ],
+  "links": [
+    {
+      "source": "x1",
+      "out": "y",
+      "target": "nn",
+      "in": "x1"
+    },
+    {
+      "source": "x2",
+      "out": "y",
+      "target": "nn",
+      "in": "x2"
+    },
+    {
+      "source": "nn",
+      "out": "prediction",
+      "target": "output",
+      "in": "u"
+    }
+  ],
+  "custom": {},
+  "config": {
+    "start": 0.0,
+    "stop": 2,
+    "step": 0.005,
+    "sample": 0.02,
+    "solver": "rk4",
+    "min_step": 1e-08,
+    "max_step": 0.1,
+    "rtol": 1e-06,
+    "atol": 1e-09,
+    "error_margin_pct": 2.0,
+    "error_margin_abs": 0.0,
+    "max_steps": 1000000
+  }
+}

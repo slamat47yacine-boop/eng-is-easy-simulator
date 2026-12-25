@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "name": "digital_delay",
+  "blocks": [
+    {
+      "id": "source",
+      "type": "step",
+      "name": "Step",
+      "x": 50,
+      "y": 70,
+      "params": {
+        "low": 0,
+        "high": 2,
+        "at": 0
+      },
+      "initial": {}
+    },
+    {
+      "id": "delay",
+      "type": "delay",
+      "name": "Unit delay",
+      "x": 250,
+      "y": 70,
+      "params": {
+        "Ts": 0.5
+      },
+      "initial": {
+        "q": 0
+      }
+    },
+    {
+      "id": "scope",
+      "type": "scope",
+      "name": "Scope",
+      "x": 450,
+      "y": 70,
+      "params": {},
+      "initial": {}
+    }
+  ],
+  "links": [
+    {
+      "source": "source",
+      "out": "y",
+      "target": "delay",
+      "in": "u"
+    },
+    {
+      "source": "delay",
+      "out": "y",
+      "target": "scope",
+      "in": "u"
+    }
+  ],
+  "custom": {},
+  "config": {
+    "start": 0.0,
+    "stop": 2,
+    "step": 0.02,
+    "sample": 0.05,
+    "solver": "rk4",
+    "min_step": 1e-08,
+    "max_step": 0.1,
+    "rtol": 1e-06,
+    "atol": 1e-09,
+    "error_margin_pct": 2.0,
+    "max_steps": 1000000
+  }
+}

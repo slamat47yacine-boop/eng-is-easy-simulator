@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "name": "rc_step",
+  "blocks": [
+    {
+      "id": "step",
+      "type": "step",
+      "name": "Step",
+      "x": 50,
+      "y": 100,
+      "params": {
+        "low": 0,
+        "high": 10,
+        "at": 0
+      },
+      "initial": {}
+    },
+    {
+      "id": "circuit",
+      "type": "rc",
+      "name": "RC series circuit",
+      "x": 260,
+      "y": 100,
+      "params": {
+        "R": 1000,
+        "C": 0.001
+      },
+      "initial": {
+        "v": 0
+      }
+    },
+    {
+      "id": "voltage",
+      "type": "scope",
+      "name": "Scope",
+      "x": 500,
+      "y": 70,
+      "params": {},
+      "initial": {}
+    },
+    {
+      "id": "current",
+      "type": "scope",
+      "name": "Scope",
+      "x": 500,
+      "y": 195,
+      "params": {},
+      "initial": {}
+    }
+  ],
+  "links": [
+    {
+      "source": "step",
+      "out": "y",
+      "target": "circuit",
+      "in": "voltage"
+    },
+    {
+      "source": "circuit",
+      "out": "capacitor_voltage",
+      "target": "voltage",
+      "in": "u"
+    },
+    {
+      "source": "circuit",
+      "out": "current",
+      "target": "current",
+      "in": "u"
+    }
+  ],
+  "custom": {},
+  "config": {
+    "start": 0.0,
+    "stop": 5,
+    "step": 0.01,
+    "sample": 0.02,
+    "solver": "rk45",
+    "min_step": 1e-08,
+    "max_step": 0.1,
+    "rtol": 1e-06,
+    "atol": 1e-09,
+    "error_margin_pct": 2.0,
+    "max_steps": 1000000
+  }
+}

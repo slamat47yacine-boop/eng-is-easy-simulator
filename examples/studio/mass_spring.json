@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "name": "mass_spring",
+  "blocks": [
+    {
+      "id": "force",
+      "type": "step",
+      "name": "Step",
+      "x": 50,
+      "y": 70,
+      "params": {
+        "low": 0,
+        "high": 1,
+        "at": 0
+      },
+      "initial": {}
+    },
+    {
+      "id": "plant",
+      "type": "mass",
+      "name": "Mass-spring-damper",
+      "x": 260,
+      "y": 70,
+      "params": {
+        "mass": 1,
+        "damping": 0.5,
+        "stiffness": 2
+      },
+      "initial": {
+        "x": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "position",
+      "type": "scope",
+      "name": "Scope",
+      "x": 500,
+      "y": 70,
+      "params": {},
+      "initial": {}
+    },
+    {
+      "id": "speed",
+      "type": "scope",
+      "name": "Scope",
+      "x": 500,
+      "y": 200,
+      "params": {},
+      "initial": {}
+    }
+  ],
+  "links": [
+    {
+      "source": "force",
+      "out": "y",
+      "target": "plant",
+      "in": "force"
+    },
+    {
+      "source": "plant",
+      "out": "position",
+      "target": "position",
+      "in": "u"
+    },
+    {
+      "source": "plant",
+      "out": "velocity",
+      "target": "speed",
+      "in": "u"
+    }
+  ],
+  "custom": {},
+  "config": {
+    "start": 0.0,
+    "stop": 10,
+    "step": 0.01,
+    "sample": 0.05,
+    "solver": "rk4",
+    "min_step": 1e-08,
+    "max_step": 0.1,
+    "rtol": 1e-06,
+    "atol": 1e-09,
+    "error_margin_pct": 2.0,
+    "max_steps": 1000000
+  }
+}

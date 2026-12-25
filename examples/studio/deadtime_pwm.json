@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "name": "Complementary PWM with state-based blank interval",
+  "blocks": [
+    {
+      "id": "duty",
+      "type": "constant",
+      "name": "Constant",
+      "x": 30,
+      "y": 30,
+      "params": {
+        "value": 0.6
+      },
+      "initial": {}
+    },
+    {
+      "id": "enable",
+      "type": "constant",
+      "name": "Constant",
+      "x": 30,
+      "y": 150,
+      "params": {
+        "value": 1
+      },
+      "initial": {}
+    },
+    {
+      "id": "pwm",
+      "type": "complementary_pwm",
+      "name": "Complementary PWM + dead interval",
+      "x": 270,
+      "y": 30,
+      "params": {
+        "period": 0.001,
+        "dead_time": 5e-05,
+        "Ts": 1e-05
+      },
+      "initial": {
+        "high": 0,
+        "low": 0,
+        "blank_left": 0
+      }
+    },
+    {
+      "id": "high",
+      "type": "scope",
+      "name": "Scope",
+      "x": 530,
+      "y": 30,
+      "params": {},
+      "initial": {}
+    },
+    {
+      "id": "low",
+      "type": "scope",
+      "name": "Scope",
+      "x": 530,
+      "y": 180,
+      "params": {},
+      "initial": {}
+    }
+  ],
+  "links": [
+    {
+      "source": "duty",
+      "out": "y",
+      "target": "pwm",
+      "in": "duty"
+    },
+    {
+      "source": "enable",
+      "out": "y",
+      "target": "pwm",
+      "in": "enable"
+    },
+    {
+      "source": "pwm",
+      "out": "gate_hi",
+      "target": "high",
+      "in": "u"
+    },
+    {
+      "source": "pwm",
+      "out": "gate_lo",
+      "target": "low",
+      "in": "u"
+    }
+  ],
+  "custom": {},
+  "config": {
+    "start": 0.0,
+    "stop": 0.008,
+    "step": 1e-05,
+    "sample": 1e-05,
+    "solver": "rk4",
+    "min_step": 1e-08,
+    "max_step": 1e-05,
+    "rtol": 1e-06,
+    "atol": 1e-09,
+    "error_margin_pct": 2.0,
+    "error_margin_abs": 0.0,
+    "max_steps": 1000000
+  }
+}
